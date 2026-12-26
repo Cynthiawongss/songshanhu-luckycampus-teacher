@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>松山湖 Lucky Campus · 5天AI创造营【大一助教与讲师备课指挥台】</title>
+<style>
+  :root {
+    --bg: #FFFDF8;
+    --ink: #000000;
+    --ink-soft: #333333;
+    --muted: #5C5C5C;
+    --pink: #FF90E8;
+    --yellow: #FFC900;
+    --cyan: #90E0EF;
+    --mint: #A7F3D0;
+    --coral: #FF6B6B;
+    --lavender: #D8B4FE;
+    --card: #FFFFFF;
+    --shadow: 4px 4px 0 #000000;
+    --shadow-sm: 2.5px 2.5px 0 #000000;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    line-height: 1.65;
+    padding-bottom: 80px;
+  }
+  a { color: #000; text-decoration: underline; text-underline-offset: 3px; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+  /* Top Sticky Command Bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--bg);
+    border-bottom: 2.5px solid var(--ink);
+  }
+  .topbar-inner {
+    max-width: 1220px; margin: 0 auto; padding: 12px 20px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 18px; letter-spacing: -0.02em; }
+  .badge {
+    display: inline-block; padding: 2px 9px; font-size: 12px; font-weight: 800;
+    border: 2px solid var(--ink); background: var(--pink); box-shadow: 2px 2px 0 var(--ink);
+  }
+  .badge-y { background: var(--yellow); }
+  .badge-c { background: var(--cyan); }
+  .badge-m { background: var(--mint); }
+  .badge-r { background: var(--coral); color: #fff; }
+
+  /* Day Tabs */
+  .day-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+  .day-btn {
+    padding: 7px 14px; font-size: 13px; font-weight: 800; cursor: pointer;
+    background: #fff; color: var(--ink); border: 2px solid var(--ink);
+    box-shadow: var(--shadow-sm); transition: transform .08s, background .12s;
+  }
+  .day-btn:hover { transform: translate(-1px, -1px); }
+  .day-btn.active { background: var(--yellow); transform: translate(1px, 1px); box-shadow: 1.5px 1.5px 0 var(--ink); }
+
+  /* Timer + Print Tools */
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .timer-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; background: #000; color: var(--yellow);
+    border: 2px solid #000; font-family: ui-monospace, monospace; font-weight: 800; font-size: 14px;
+  }
+  .mini-btn {
+    padding: 5px 9px; font-size: 12px; font-weight: 800; cursor: pointer;
+    background: #fff; border: 2px solid #000; box-shadow: 2px 2px 0 #000;
+  }
+  .mini-btn:hover { background: var(--pink); }
+
+  /* Main Container */
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 24px 20px; }
+
+  /* Hero Banner */
+  .hero {
+    background: var(--card); border: 2.5px solid var(--ink); box-shadow: var(--shadow);
+    padding: 24px 26px; margin-bottom: 24px;
+    display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: center;
+  }
+  .hero h1 { font-size: clamp(24px, 3vw, 34px); font-weight: 900; line-height: 1.2; margin: 8px 0 10px; }
+  .hero p { font-size: 14px; color: var(--ink-soft); }
+  .hero-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .stat-box {
+    border: 2px solid var(--ink); padding: 12px; background: var(--bg); box-shadow: var(--shadow-sm);
+  }
+  .stat-box b { display: block; font-size: 20px; font-weight: 900; }
+  .stat-box span { font-size: 12px; color: var(--muted); font-weight: 700; }
+
+  /* Day Section */
+  .day-section { display: none; }
+  .day-section.active { display: block; }
+  .day-header {
+    background: var(--yellow); border: 2.5px solid var(--ink); box-shadow: var(--shadow);
+    padding: 18px 22px; margin-bottom: 22px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .day-header h2 { font-size: 24px; font-weight: 900; }
+  .day-goal { font-size: 13px; font-weight: 800; background: #fff; border: 2px solid #000; padding: 6px 12px; box-shadow: 2px 2px 0 #000; }
+
+  /* Session Divider */
+  .slot-banner {
+    display: inline-flex; align-items: center; gap: 10px;
+    margin: 26px 0 14px; padding: 7px 14px;
+    background: #000; color: #fff; font-weight: 900; font-size: 14px;
+    box-shadow: 3px 3px 0 var(--pink);
+  }
+
+  /* Module Card (2-column: Core Content + TA Ops Margin) */
+  .mod-card {
+    background: var(--card); border: 2.5px solid var(--ink); box-shadow: var(--shadow);
+    margin-bottom: 20px; overflow: hidden;
+  }
+  .mod-head {
+    padding: 14px 18px; border-bottom: 2px solid var(--ink);
+    background: #FFF8DC; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .mod-head h3 { font-size: 17px; font-weight: 900; }
+  .time-tag {
+    font-family: ui-monospace, monospace; font-size: 12px; font-weight: 800;
+    padding: 3px 9px; background: #000; color: var(--yellow);
+  }
+  .mod-body {
+    display: grid; grid-template-columns: 1.55fr 1fr;
+  }
+  .mod-main { padding: 18px 20px; border-right: 2px solid var(--ink); }
+  .mod-ops { padding: 18px; background: #FAF7F0; display: flex; flex-direction: column; gap: 12px; }
+
+  .sec-label {
+    display: inline-block; font-size: 11px; font-weight: 900; text-transform: uppercase;
+    letter-spacing: .04em; padding: 2px 8px; border: 1.5px solid #000; margin-bottom: 8px;
+    background: var(--cyan);
+  }
+  .mod-main h4 { font-size: 14px; font-weight: 900; margin: 12px 0 6px; }
+  .mod-main p, .mod-main li { font-size: 13.5px; color: var(--ink-soft); }
+  .mod-main ul, .mod-main ol { padding-left: 18px; margin-bottom: 10px; }
+  .mod-main li { margin-bottom: 5px; }
+
+  /* Callouts in Ops */
+  .ops-box {
+    border: 2px solid var(--ink); padding: 12px 13px; background: #fff; box-shadow: var(--shadow-sm);
+    font-size: 12.5px;
+  }
+  .ops-box.script { background: #FFF0FA; }
+  .ops-box.trap { background: #FFFBEB; }
+  .ops-box.danger { background: #FFE4E6; }
+  .ops-box.check { background: #ECFDF5; }
+  .ops-title { font-weight: 900; font-size: 12.5px; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+
+  /* Code / Prompt Box */
+  .prompt-box {
+    background: #141414; color: #F8FAFC; border: 2px solid #000; padding: 13px 15px;
+    font-size: 12.5px; margin: 10px 0; position: relative; white-space: pre-wrap; line-height: 1.6;
+  }
+  .copy-btn {
+    position: absolute; top: 8px; right: 8px;
+    padding: 4px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+    background: var(--yellow); color: #000; border: 1.5px solid #000;
+  }
+  .copy-btn:hover { background: var(--pink); }
+
+  /* Tables */
+  table.gtable {
+    width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12.5px; background: #fff;
+  }
+  table.gtable th, table.gtable td {
+    border: 1.5px solid #000; padding: 7px 9px; text-align: left; vertical-align: top;
+  }
+  table.gtable th { background: var(--yellow); font-weight: 900; }
+
+  /* Grid helpers */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; }
+  .mini-card {
+    border: 2px solid #000; padding: 10px 12px; background: #fff; box-shadow: 2px 2px 0 #000; font-size: 12.5px;
+  }
+  .mini-card b { display: block; margin-bottom: 4px; font-size: 13px; }
+
+  /* Checklist */
+  .prep-item { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; margin-bottom: 6px; font-size: 12.5px; }
+  .prep-item input { margin-top: 3px; width: 15px; height: 15px; accent-color: #000; }
+
+  /* Progress Bar */
+  .prog-wrap { margin-top: 8px; background: #fff; border: 2px solid #000; height: 14px; }
+  .prog-fill { height: 100%; background: var(--pink); width: 0%; transition: width .2s; }
+
+  @media (max-width: 900px) {
+    .hero, .mod-body, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .mod-main { border-right: none; border-bottom: 2px solid var(--ink); }
+  }
+  @media print {
+    .topbar, .copy-btn { display: none !important; }
+    .day-section { display: block !important; page-break-after: always; }
+    .mod-card { break-inside: avoid; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span>LUCKY CAMPUS</span>
+      <span class="badge">大一助教 & 讲师备课版</span>
+    </div>
+    <nav class="day-nav" aria-label="切换天数">
+      <button class="day-btn active" onclick="showDay(1)">DAY 1 · AI与上线</button>
+      <button class="day-btn" onclick="showDay(2)">DAY 2 · 美学与3D</button>
+      <button class="day-btn" onclick="showDay(3)">DAY 3 · 小黄硬件</button>
+      <button class="day-btn" onclick="showDay(4)">DAY 4 · 互测迭代</button>
+      <button class="day-btn" onclick="showDay(5)">DAY 5 · Demo Day</button>
+    </nav>
+    <div class="tools">
+      <div class="timer-pill">
+        <span id="timer-display">15:00</span>
+        <button class="mini-btn" onclick="toggleTimer()" id="timer-toggle">开始</button>
+        <button class="mini-btn" onclick="setTimer(5)">5m</button>
+        <button class="mini-btn" onclick="setTimer(15)">15m</button>
+        <button class="mini-btn" onclick="setTimer(30)">30m</button>
+      </div>
+      <button class="mini-btn" onclick="window.print()">🖨️ 打印/PDF</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Hero Overview -->
+  <section class="hero">
+    <div>
+      <span class="badge badge-y">2026 前沿教研定稿 · 面向 14–18 岁青少年 5 天 × 6 小时</span>
+      <h1>松山湖 AI 创造营 · 讲师与大一助教备课指挥台</h1>
+      <p>本手册专为<strong>明天上阵的大一助教与授课老师</strong>编写：左侧是<strong>2026 最前沿硬核标准答案与逐字结构</strong>，右侧是<strong>控场话术、高频学生卡点急救包、硬件/打印红线预警</strong>。核心教学主线：<strong>「1 条主项目（周一立项上线）+ 3 次外挂升级（周二视觉/3D + 周三小黄联动 + 周四互测封版）+ 周五 30 秒 AI 宣传片发布会」</strong>。</p>
+      <div style="margin-top:12px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;">
+          <span>📋 助教课前备课核验进度</span>
+          <span id="prep-count">0 / 0</span>
+        </div>
+        <div class="prog-wrap"><div class="prog-fill" id="prep-bar"></div></div>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-box" style="background:var(--pink);"><b>30 小时</b><span>5天 × 每日6h 精确控场</span></div>
+      <div class="stat-box" style="background:var(--yellow);"><b>4 大成品</b><span>AI网址 · 画册/3D · 小黄 · 视频</span></div>
+      <div class="stat-box" style="background:var(--cyan);"><b>60mm / 45m</b><span>Day 2 3D打印排产铁律</span></div>
+      <div class="stat-box" style="background:var(--mint);"><b>3 票制路演</b><span>防人缘互投 · 多维奖项</span></div>
+    </div>
+  </section>
+
+  <!-- ==================== DAY 1 ==================== -->
+  <section id="day-1" class="day-section active">
+    <div class="day-header">
+      <div>
+        <span class="badge">DAY 1 · 周一（6 小时）</span>
+        <h2>AI 智能体思维 · 提示词逆向 · UI/UX 拆解 · 立项上线 v0.1</h2>
+      </div>
+      <div class="day-goal">🎯 当天硬交付：1 页《立项卡》 + 人手 1 个手机能打开的 v0.1 公开网址</div>
+    </div>
+
+    <div class="slot-banner">☀️ DAY 1 上午（09:00–12:00 · 开营仪式 1h + 核心授课与微体验 2h）</div>
+
+    <!-- D1-1 -->
+    <article class="mod-card">
+      <div class="mod-head">
+        <h3>1-1 开营仪式：破冰、组队与锚定周五 Demo Day</h3>
+        <span class="time-tag">09:00–10:00 · 60 分钟</span>
+      </div>
+      <div class="mod-body">
+        <div class="mod-main">
+          <span class="sec-label">核心目标与流程</span>
+          <ol>
+            <li><strong>终局剧透（10m）</strong>：开门见山宣布周五下午是 <b>Demo Day 发布会</b>（每人 3 分钟路演 + 30 秒 AI 宣传片 + 3 票制评选前三名），展示 4 大最终成果（AI 网站/游戏、AIGC 电子画册 & 3D 实体打印件、小黄四足机器狗、个人作品集二维码）。</li>
+            <li><strong>破冰与组队（25m）</strong>：宣布协作规则——支持<strong>单人独立创客（OPC 模式）</strong>或<strong>双人搭档</strong>（强制明确分工：1 人偏产品创意/审美，1 人偏提示词/测试调试，禁止一人干活一人看戏）。</li>
+            <li><strong>环境自检（25m）</strong>：确认每人电脑联网正常、AI 智能体工作台登录完毕、班级作品展示群已进群。</li>
+          </ol>
+        </div>
+        <div class="mod-ops">
+          <div class="ops-box script">
+            <div class="ops-title">🎙️ 讲师开场白（直接照念）</div>
+            “这 5 天我们不背代码、不做枯燥练习题。从今天起，你们每个人都是 0 号产品创始人，AI 是你的研发团队。周五下午，你要带着自己上线的网站、亲手打印的 3D 周边和听你话的机器狗上台路演！”
+          </div>
+          <div class="ops-box check">
+            <div class="ops-title">✅ 助教课前核验</div>
+            <label class="prep-item"><input type="checkbox" class="prep-cb" data-id="d1-1">测试教室大屏投屏与声音播放</label>
+            <label class="prep-item"><input type="checkbox" class="prep-cb" data-id="d1-2">准备好全班电脑的合规 AI 账号与 Wi-Fi</label>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- D1-2 -->
+    <article class="mod-card">
+      <div class="mod-head">
+        <h3>1-2 什么是 AI？什么是智能体（Agent）？它们能做什么？（2026 最前沿答案）</h3>
+        <span class="time-tag">10:00–10:35 · 35 分钟</span>
+      </div>
+      <div class="mod-body">
+        <div class="mod-main">
+          <span class="sec-label">2026 前沿标准答案</span>
+          <h4>① 什么是人工智能（AI）与大语言模型（LLM）？</h4>
+          <p>用 14–18 岁能秒懂的话说：传统软件是程序员把每条规则写死（<code>如果点击A，就弹出B</code>）；而现代生成式 AI 是通过阅读海量人类知识，学会了“理解意图、推理和创造新内容”的<strong>超级数字大脑</strong>。</p>
+          <h4>② 什么是智能体（Agent）？它和聊天 AI 差在哪？</h4>
+          <p>2026 年最大的分水岭是<strong>从“对话（Chat）”进入“代理执行（Agentic）”</strong>：</p>
+          <table class="gtable">
+            <thead><tr><th>维度</th><th>聊天 AI（如早期对话窗口）</th><th>2026 智能体（Agent）</th></tr></thead>
+            <tbody>
+              <tr><td><strong>角色定位</strong></td><td>军师 / 百科全书（只动嘴出主意）</td><td><strong>数字实习生（长了手脚能直接干活）</strong></td></tr>
+              <tr><td><strong>工作闭环</strong></td><td>一问一答，复制粘贴全靠你自己</td><td><strong>规划（Plan）→ 调工具（Tool/MCP）→ 写代码/执行 → 自检修 Bug（Verify）</strong></td></tr>
+              <tr><td><strong>典型代表</strong></td><td>纯聊天网页问答</td><td>Cursor / Claude Code / Codex / Lovable / Bolt / 自主编程与办公 Agent</td></tr>
+            </tbody>
+          </table>
+          <h4>③ 它们分别能做什么？（5 大热点方向 + 建议播放的短视频关键词）</h4>
+          <ul>
+            <li><strong>做游戏（Vibe Coding 爆款）</strong>：纯自然语言 10 分钟生成 3D 网页飞行模拟（Three.js）或像素跑酷（Phaser.js）。<em>搜视频关键词：<code>Vibe Coding 3D flight simulator</code> / <code>AI 10分钟做网页游戏</code></em>。</li>
+            <li><strong>做交互网站/工具</strong>：个人作品集、班级投票器、互动复习卡片、电子书桌，一句指令直接上线公开网址。</li>
+            <li><strong>做 AIGC 视觉与视频</strong>：电影级分镜、微信红包封面、30 秒商业级产品广告片（可灵 Kling / 即梦 Seedance / Veo）。</li>
+            <li><strong>做一人公司（OPC）数字产品</strong>：15–18 岁海外高中生用 AI 独立做出月入数千美金的小工具/学习 App。</li>
+            <li><strong>软硬结合（具身智能）</strong>：把 AI 装进机器人、机械臂、桌面宠物（预告 Day 3 小黄四足机器狗！）。</li>
+          </ul>
+        </div>
+        <div class="mod-ops">
+          <div class="ops-box script">
+            <div class="ops-title">🎙️ 一句话秒懂类比</div>
+            “聊天 AI 像你问朋友‘今晚吃啥’，它给你发一份菜谱；智能体像靠谱的管家，自己打开冰箱看缺啥、下单买菜、定好闹钟、甚至帮你做好摆上桌。”
+          </div>
+          <div class="ops-box trap">
+            <div class="ops-title">⚡ 大一助教避坑提醒</div>
+            <strong>绝对不要讲 Transformer 矩阵乘法或反向传播公式！</strong>14–18 岁需要的是“产品与工程直觉”，理论严格卡在 35 分钟内，准时切入动手微体验。
+          </div>
+          <div class="ops-box check">
+            <div class="ops-title">✅ 助教备课核验</div>
+            <label class="prep-item"><input type="checkbox" class="prep-cb" data-id="d1-3">提前下载 3 个 30–60 秒热点短视频到本地（防教室卡顿）</label>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- D1-3 -->
+    <article class="mod-card">
+      <div class="mod-head">
+        <h3>1-3 【关键过渡】15 分钟踩坑微体验 + 提示词逆向拆解 + 安全 3 铁律</h3>
+        <span class="time-tag">10:35–12:00 · 85 分钟</span>
+      </div>
+      <div class="mod-body">
+        <div class="mod-main">
+          <span class="sec-label">步骤 1：15 分钟踩坑微体验（10:35–10:55）</span>
+          <p>立刻让学生打开电脑，只给一句极简指令：<code>“帮我做一个炫酷的个人主页”</code> 或 <code>“帮我做一个好玩的小游戏”</code>。3 分钟后挑 2 个学生投屏——大家会立刻发现：<strong>“一句话做出来的东西要么丑、要么根本不是我想要的！”</strong></p>
+
+          <span class="sec-label" style="margin-top:10px;">步骤 2：什么是提示词 & 逆向拆解结构（10:55–11:45）</span>
+          <p><strong>2026 最前沿定义</strong>：提示词（Prompt）不再是“和 AI 客套的聊天话术”，而是<strong>给智能体下达的「结构化产品需求说明书（Mini-PRD）」</strong>。老师投屏展示一个精致的 AI 小游戏《逃离寒假作业》，带学生<strong>逆向拆出 6 大黄金结构</strong>：</p>
+          <div class="prompt-box"><button class="copy-btn" onclick="copyText(this)">复制逆向范例</button>【1. 角色 Role】你是一名擅长复古像素风的独立游戏前端工程师。
+【2. 目标 Goal】帮我制作一个单文件 HTML 网页跑酷小游戏《逃离寒假作业》。
+【3. 场景与用户 Context】面向 14–18 岁中学生，支持电脑空格键和手机触屏跳跃。
+【4. 核心模块 UI/UX】顶部显示“当前分数 / 最高分 / 生命值”；中间是 800×400 像素画布（主角躲避飞来的“数学试卷”，吃到“奶茶”加速回血）；撞到试卷弹出搞笑评语卡片 + “再战一局”按钮。
+【5. 视觉风格 Style】高对比度亮黄+粉紫街机风格，粗黑描边，自带清脆的 Web Audio 合成音效。
+【6. 边界与验收 Done】不依赖外部图片链接（纯 Canvas 绘制），确保打开即可流畅运行无报错。</div>
+
+          <span class="sec-label" style="margin-top:10px;">步骤 3：AI 安全与幻觉 3 条铁律（11:45–12:00）</span>
+          <ol>
+            <li><strong>隐私红线</strong>：绝不在提示词里上传自己/家人的真实人脸照片、身份证、手机号或精确家庭住址。</li>
+            <li><strong>防幻觉铁律</strong>：AI 会一本正经胡说八道（Hallucination），涉及事实/数据/比赛规则必须亲自打开原始出处核验。</li>
+            <li><strong>版本存档铁律</strong>：每做出一个能跑的版本立刻存档（或备份文件），防止后续改崩找不回。</li>
+          </ol>
+        </div>
+        <div class="mod-ops">
+          <div class="ops-box script">
+            <div class="ops-title">🎙️ 逆向教学互动提问</div>
+            “刚才大家用一句话让 AI 做网页，为什么它做得像 10 年前的老土页面？因为你没告诉它这 6 件事——就像你只对建筑师说‘帮我盖栋好看的房子’，他只能瞎猜！”
+          </div>
+          <div class="ops-box trap">
+            <div class="ops-title">⚡ 高频卡点急救</div>
+            学生容易把提示词写得像散文一样长、没有分段。教他们用 <strong>【括号标签】</strong> 分段，AI 的遵循率瞬间提升 2 倍。
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <div class="slot-banner">🌤️ DAY 1 下午（14:00–17:00 · 插件 5 场景 → UI/UX 拆解 → 立项 → 上线 v0.1）</div>
+
+    <!-- D1-4 -->
+    <article class="mod-card">
+      <div class="mod-head">
+        <h3>1-4 什么是插件、MCP 与外部工具？（5 个真实电脑工作场景）</h3>
+        <span class="time-tag">14:00–14:25 · 25 分钟</span>
+      </div>
+      <div class="mod-body">
+        <div class="mod-main">
+          <span class="sec-label">2026 前沿概念：MCP + Skills</span>
+          <p><strong>一句话讲透</strong>：如果把大模型比作“装在玻璃罩里的最强大脑”，那<strong>插件 / 外部工具</strong>就是给它接上的鼠标、键盘和专业软件；而 2026 年行业统一的 <strong>MCP（Model Context Protocol，模型上下文协议）</strong>，就是电脑世界里的 <strong>USB-C 万能接口</strong>——任何工具只要符合 MCP 标准，智能体插上就能直接用！</p>
+          <h4>智能体干活最常调用的 5 个场景：</h4>
+          <table class="gtable">
+            <thead><tr><th>场景</th><th>学生发布任务</th><th>智能体在电脑背后调用了什么工具？</th></tr></thead>
+            <tbody>
+              <tr><td><strong>① 查最新资料</strong></td><td>“帮我查 2026 最新 AI 视频模型对比”</td><td><strong>联网搜索工具（Web Search）</strong>：跳出旧记忆，实时抓网页并整理来源。</td></tr>
+              <tr><td><strong>② 写代码跑程序</strong></td><td>“把这个小游戏改成双人模式并测试”</td><td><strong>文件读写 + 终端命令行（Filesystem & Terminal）</strong>：直接建文件、改代码、跑编译看报错。</td></tr>
+              <tr><td><strong>③ 自己看网页排错</strong></td><td>“检查我网页在手机上按钮有没有错位”</td><td><strong>浏览器控制插件（Playwright / Browser）</strong>：真的打开浏览器点按钮、截屏看排版、自己修 CSS。</td></tr>
+              <tr><td><strong>④ 生成设计素材</strong></td><td>“给我的游戏配一张赛博风封面图”</td><td><strong>多模态生图/设计工具（Image Gen / Figma MCP）</strong>：调画图模型出图并自动插进网页目录。</td></tr>
+              <tr><td><strong>⑤ 上线公开网址</strong></td><td>“把这个网站发布出去让全班扫码”</td><td><strong>Git 仓库 + 云端部署插件（GitHub Pages / Vercel / Gitee）</strong>：自动提交代码、生成公开 URL。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mod-ops">
+          <div class="ops-box script">
+            <div class="ops-title">🎙️ 午休后醒脑互动</div>
+            提问：“如果电脑拔了网线、关了所有插件，智能体还能帮你们把网页发到朋友圈吗？”引导学生理解“大脑 vs 手脚”。
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- D1-5 -->
+    <article class="mod-card">
+      <div class="mod-head">
+        <h3>1-5 产品拆解、UI/UX 底层逻辑与「大需求切蛋糕法」</h3>
+        <span class="time-tag">14:25–15:10 · 45 分钟</span>
+      </div>
+      <div class="mod-body">
+        <div class="mod-main">
+          <span class="sec-label">为什么先讲 UX、再讲 UI、最后讲拆解？</span>
+          <p><strong>黄金顺序</strong>：很多新手一上来就纠结“按钮用红色还是蓝色”（UI），结果做出来的网页别人点进去不知道干嘛（UX 死了）。正确顺序永远是 <strong>UX（逻辑与动线）→ UI（模块与视觉）→ 拆解（MVP 切蛋糕）</strong>。</p>
+          <h4>① UX（User Experience 用户体验）的底层逻辑</h4>
+          <ul>
+            <li><strong>核心原则：Don't Make Me Think（别让我动脑子）</strong>。陌生人打开你网页的 3 秒内，必须一眼看懂“这是干嘛的”以及“我第一步该点哪里”。</li>
+            <li><strong>完整交互闭环（3 步动线）</strong>：<code>触发前提示（按钮长成能点的样子）→ 核心操作（点击/按键）→ 即时反馈（得分/动画/音效/弹窗）</code>。</li>
+            <li><strong>为什么需要某些功能？</strong>比如游戏里为什么要有“新手引导弹窗”和“重新开始按钮”？因为没有引导用户会迷茫（流失），没有重开键用户死一次就得刷新网页（体验断裂）。</li>
+          </ul>
+          <h4>② UI（User Interface 用户界面）的 6 大标准积木模块</h4>
+          <div class="grid-3">
+            <div class="mini-card"><b>1. 导航栏 Header</b>Logo、页面切换 Tab、全局操作（放最顶上，帮用户知道“我在哪”）。</div>
+            <div class="mini-card"><b>2. 英雄区 Hero</b>大标题 + 一句话价值 + 主行动按钮 CTA（3 秒抓住注意力）。</div>
+            <div class="mini-card"><b>3. 核心交互区 Canvas</b>游戏画布、电子房间场景、表单工具主体（占视觉 60% 以上）。</div>
+            <div class="mini-card"><b>4. 卡片网格 Card Grid</b>展示图鉴、道具、作品集、功能选项（整齐好扫描）。</div>
+            <div class="mini-card"><b>5. 状态反馈 Toast/Modal</b>分数条、进度条、报错提示、通关弹窗（让产品“活起来”）。</div>
+            <div class="mini-card"><b>6. 底部栏 Footer</b>作者署名、版本号、扫码分享入口（收尾显专业）。</div>
+          </div>
+          <h4>③ 如何拆解一个范围很大的想法？（MVP 切蛋糕 3 步法）</h4>
+          <ol>
+            <li><strong>砍范围（只留 1 个核心玩法）</strong>：想做“全能校园社交+游戏平台”？立刻砍成只做“校园食堂随机盲盒选择器”或“逃离作业跑酷”。</li>
+            <li><strong>画骨架（最多 3 个界面模块）</strong>：顶部状态栏 + 中间主交互区 + 底部控制栏。</li>
+            <li><strong>分步喂 AI（先骨架，再逻辑，后美化）</strong>：第一轮只跑通核心功能（v0.1），绝对不要第一轮就塞 20 个功能让 AI 崩溃。</li>
+          </ol>
+        </div>
+        <div class="mod-ops">
+          <div class="ops-box script">
+            <div class="ops-title">🎙️ 现场拆解动作</div>
+            打开一个经典小游戏或简单网站，用鼠标一区一区圈给学生看：“如果我把顶部得分条删掉，玩起来会怎样？（没爽感！）这就是功能存在的底层逻辑。”
+          </div>
+          <div class="ops-box trap">
+            <div class="ops-title">⚡ 避免学生走偏</div>
+            14–18 岁最爱做“大而全”的宏大叙事（如《我的世界》联机版）。一定要在这里讲透：<strong>“先上线 1 个能玩的最小切片（v0.1），周四再加彩蛋！”</strong>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- D1-6 -->
+    <article class="mod-card">
+      <div class="mod-head">
+        <h3>1-6 选题立项评审 + 5 分钟 Debug 救命卡 + 上线 v0.1 公开网址</h3>
+        <span class="time-tag">15:10–17:00 · 110 分钟</span>
+      </div>
+      <div class="mod-body">
+        <div class="mod-main">
+          <span class="sec-label">阶段 1：选题立项与两大保底模板（15:10–15:40 · 30m）</span>
+          <p>学生单人或双人填写 1 页极简《立项卡》（项目名 + 给谁用 + 只留哪 1 个核心玩法 + 风格关键词），找老师/助教 1 分钟签字过审。没灵感直接给<strong>两大保底选题模板</strong>：</p>
+          <div class="grid-2">
+            <div class="mini-card" style="background:#FFF0FA;">
+              <b>🎮 保底模板 A：专属小游戏</b>
+              公式：「一个【风格】的【玩法】游戏，主角【角色】通过【操作】躲避/收集【目标】拿高分。」<br>
+              <em>参考：像素《逃离作业跑酷》、赛博《节奏打字》、手绘《钓鱼图鉴》。</em>
+            </div>
+            <div class="mini-card" style="background:#ECFDF5;">
+              <b>🪐 保底模板 B：我的电子小世界 / 小空间</b>
+              公式：「一个【氛围】的线上秘密房间，有【3个可点击物件】，点开触发【专属互动】。」<br>
+              <em>参考：深夜像素书桌（点台灯换昼夜/点黑胶放歌）、2027 愿望胶囊星空馆、个人兴趣博物馆。</em>
+            </div>
+          </div>
+
+          <span class="sec-label" style="margin-top:8px;">阶段 2：5 分钟 Debug 救命卡（15:40–15:45）</span>
+          <ul>
+            <li><strong>救命第 1 步（稳住）</strong>：网页白屏/按钮没反应千万别乱删代码，先回到上一个能跑的存档。</li>
+            <li><strong>救命第 2 步（给证据）</strong>：按 <code>F12</code> 打开控制台，把红字报错<strong>截图或整段复制</strong>发给智能体，写明：“我点了 X 按钮，本来应该出现 Y，但现在出现了 Z”。</li>
+            <li><strong>救命第 3 步（单点修改）</strong>：每次只让智能体改 1 个小问题，改好测通再提下一个！</li>
+          </ul>
+
+          <span class="sec-label" style="margin-top:8px;">阶段 3：协同开发 + 发布公开网址 + 展评（15:45–17:00）</span>
+          <p>学生用上午的 6 要素提示词与智能体协作做出 v0.1，16:40 起全员通过平台/GitHub Pages/Gitee 发布公开链接并甩进班级群，16:50 现场抽 3 个最快上线的作品全班手机扫码试玩！</p>
+        </div>
+        <div class="mod-ops">
+          <div class="ops-box danger">
+            <div class="ops-title">🚨 助教硬性节点</div>
+            <strong>15:40 必须全班立项完毕！</strong>如果还有学生纠结，助教直接拍板让他从保底 A/B 里选一个，确保 16:50 前全班 100% 拿到公开网址。
+          </div>
+          <div class="ops-box check">
+            <div class="ops-title">✅ 助教收尾检查</div>
+            <label class="prep-item"><input type="checkbox" class="prep-cb" data-id="d1-4">收集并汇总全班所有组的 v0.1 公开链接</label>
+            <label class="prep-item"><input type="checkbox" class="prep-cb" data-id="d1-5">预告明天：给作品换电影级皮肤 + 实体 3D 打印</label>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ==================== DAY 2 ==================== -->
+  <section id="day-2" class="day-section">
+    <div class="day-header" style="background:var(--pink);">
+      <div>
+        <span class="badge badge-y">DAY 2 · 周二（6 小时）</span>
+        <h2>电影美学与配色 · AIGC 风格与画册 · 3D 建模打印 & 3D Book</h2>
+      </div>
+      <div class="day-goal">🎯 当天硬交付：① 春节/2027 电子画册 ② 入队打印的 3D 模型 ③（早完成）3D Book + 主项目换肤</div>
+    </div>
+
+    <div class="slot-banner">🎨 DAY 2 上午（09:00–12:00 · 沛君老师美术学 × 2026 AIGC 视觉生图）</div>
+
+    <!-- D2-1 -->
+    <article class="mod-card">
+      <div class="mod-head">
+        <h3>2-1 电影品鉴、剖析与配色审美提升（把电影感“借”进 AI 作品）</h3>
+        <span class="time-tag">09:00–10:15 · 75 分钟</span>
+      </div>
+      <div class="mod-body">
+        <div class="mod-main">
+          <span class="sec-label">美术学核心抓手（供助教配合沛君老师）</span>
+          <h4>① 电影剖析 4 个观察镜（教学生不再只会说“好看”）</h4>
+          <ul>
+            <li><strong>构图与景别</strong>：特写抓情绪（适合做产品封面）、中景交代动作、大远景建立世界观（适合做电子小空间背景）；三分法与引导线让视线自动落在主角身上。</li>
+            <li><strong>光影与明暗比</strong>：逆光轮廓光（英雄感）、霓虹冷暖撞色（赛博感，如《蜘蛛侠：纵横宇宙》）、丁达尔体积光（梦幻治愈感，如新海诚/宫崎骏）。</li>
+            <li><strong>色彩情绪</strong>：低饱和莫兰迪显高级冷静；高饱和互补色（青橙、粉黄）显热血潮流。</li>
+            <li><strong>节奏与留白</strong>：好的画面和好的网页一样，<strong>留白不是空，而是让主角呼吸的空间</strong>。</li>
+          </ul>
+          <h4>② 配色实战：60-30-10 黄金法则</h4>
+          <p>任何海报、网页、画册都遵循：<strong>60% 主背景色</strong>（决定基调，如暖白或深黑）+ <strong>30% 辅助色块</strong>（卡片与分区）+ <strong>10% 高饱和点缀色</strong>（按钮、主角、关键数据，绝不超过 3 种主色！）。</p>
+        </div>
+        <div class="mod-ops">
+          <div class="ops-box script">
+            <div class="ops-title">🎙️ 助教配合要点</div>
+            沛君老师放电影片段定格时，助教在黑板/投屏上同步记下“关键词词库”（如：青橙配色、低角度仰拍、胶片颗粒、景深虚化），一会儿直接变成 AIGC 生图提示词！
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- D2-2 -->
+    <article class="mod-card">
+      <div class="mod-head">
+        <h3>2-2 什么是 AIGC 生图？2026 主流模型、12 大风格图谱与 5 大场景提示词</h3>
+        <span class="time-tag">10:15–12:00 · 105 分钟</span>
+      </div>
+      <div class="mod-body">
+        <div class="mod-main">
+          <span class="sec-label">2026 前沿 AIGC 生图原理与工具</span>
+          <p><strong>前沿原理一句话</strong>：2026 年的生图模型已从单纯“去噪拼贴（Diffusion）”进化为<strong>原生多模态推理生图</strong>（先真正理解你的中文逻辑、文字排版和空间物理关系，再逐像素渲染），代表模型包括：<strong>GPT Image 2（文字与指令遵循最强）、Midjourney v8（电影质感与艺术上限最高）、Flux 2（真实摄影无塑料感）、即梦/可灵/豆包（中文语境与国潮极强）</strong>。</p>
+
+          <h4>12 大高频 AIGC 图片风格类型（完整图谱）</h4>
+          <table class="gtable">
+            <thead><tr><th>分类</th><th>风格名称</th><th>视觉特征与适用场景</th></tr></thead>
+            <tbody>
+              <tr><td rowspan="3"><strong>写实与电影</strong></td><td>1. 电影静帧 Cinematic</td><td>宽银幕 2.39:1、浅景深、体积光（宣传片/封面）</td></tr>
+              <tr><td>2. 商业产品摄影 Studio</td><td>棚拍柔光、干净微距、高质感材质（硬件/周边展示）</td></tr>
+              <tr><td>3. 复古胶片 Film / 35mm</td><td>富士/柯达颗粒、暖黄暗角、怀旧情绪（电子空间）</td></tr>
+              <tr><td rowspan="3"><strong>插画与二次元</strong></td><td>4. 日系赛璐璐 / 吉卜力</td><td>手绘水彩天空、温暖治愈、清新角色（校园/成长主题）</td></tr>
+              <tr><td>5. 新中式国潮 / 工笔水墨</td><td>朱红鎏金、祥云瑞兽、留白意境（春节红包封面首选！）</td></tr>
+              <tr><td>6. 美漫波普 / 蜘蛛宇宙风</td><td>网点半调、夸张线条、撞色冲击（潮流海报/游戏）</td></tr>
+              <tr><td rowspan="3"><strong>3D 与潮流</strong></td><td>7. 3D 盲盒 / 粘土黏土风</td><td>泡泡玛特质感、磨砂 PVC、柔光圆润（最适合转 3D 打印！）</td></tr>
+              <tr><td>8. 赛博朋克 / 未来霓虹</td><td>雨夜反光、青紫霓虹、机械义体（2027 未来自己主题）</td></tr>
+              <tr><td>9. 低多边形 Low-Poly / 等距视角</td><td>几何切面、微型立体房间（电子小空间地图）</td></tr>
+              <tr><td rowspan="3"><strong>平面与像素</strong></td><td>10. 像素艺术 Pixel Art</td><td>8-bit/16-bit 复古掌机质感（独立小游戏素材）</td></tr>
+              <tr><td>11. 扁平矢量 / 瑞士海报</td><td>利落几何图形、强对比字体（Logo / 徽章 / UI 图标）</td></tr>
+              <tr><td>12. 超现实概念艺术 Surreal</td><td>打破物理规律的梦境奇观（脑洞电子画册）</td></tr>
+            </tbody>
+          </table>
+
+          <h4>AIGC 生图 5 大实战场景提示词公式（主体 + 构图 + 风格 + 光影配色 + 比例约束）</h4>
+          <div class="prompt-box"><button class="copy-btn" onclick="copyText(this)">复制全部 5 场景</button>【场景 1 · 春节国潮微信红包封面（竖屏 3:4 / 957×1278）】
+一只穿着赛博科技感红色唐装的可爱机械小马/吉祥物，手捧发光金元宝站在古风灯笼街头，新中式国潮插画与 3D 盲盒融合风格，朱红配鎏金暖光，背景虚化烟花，顶部留白方便放微信文字，超精细 8K，无乱码文字。
+
+【场景 2 · 2027 年的自己（未来期待主题）】
+一位 17 岁充满自信的中国少年坐在 2027 年充满阳光的个人科技工作室里，桌上放着自己设计的机器人与全息屏幕，电影静帧摄影风格，35mm 胶片质感，温暖晨光丁达尔效应，青橙电影配色，浅景深。
+
+【场景 3 · 主项目游戏角色 / 专属 Logo】
+极简扁平矢量徽章 Logo，一只戴着墨镜和耳机的像素风黄色小狗头像，亮黄+粉紫+纯黑粗描边，纯白干净背景，居中构图，适合作为网站图标，无多余杂物。
+
+【场景 4 · 电子小空间背景图（横屏 16:9）】
+温馨的深夜二次元像素风个人书桌房间，窗外是霓虹星空城市，桌上有发光台灯、复古黑胶唱片机、机械键盘与热可可，等距微缩视角，柔和暖光与深蓝夜色对比。
+
+【场景 5 · 专供下午转 3D 打印的模型原图（最关键！）】
+一只圆润可爱的 3D 盲盒风格小宇航员猫咪公仔，双脚稳稳站在圆形厚底座上，正面平视全身照，纯白无缝背景，无阴影反光，磨砂黏土材质，轮廓饱满无细碎漂浮零件，C4D 渲染。</div>
+
+          <p><strong>上午实操交付（11:10–12:00）</strong>：学生围绕“中国新年 / 2027 年的自己”生成 3–5 张不同风格的 AIGC 图片，并让智能体做成<strong>专属电子画册网页</strong>（可直接导出给家长当春节微信红包封面），同时鼓励顺手给周一的主项目生成 1–2 张专属视觉图换肤（v0.2）！</p>
+        </div>
+        <div class="mod-ops">
+          <div class="ops-box trap">
+            <div class="ops-title">⚡ 避免画图翻车 3 招</div>
+            ① 生图出现乱码汉字？提示词末尾加“无文字”，汉字留到网页里用真实字体排版。<br>
+            ② 下午要转 3D 的图，<strong>必须用纯白底、全身正面、不要细长悬空头发/武器</strong>，否则转 3D 必烂！
+          </div>
+          <div class="ops-box check">
+            <div class="ops-title">✅ 助教核验</div>
+            <label class="prep-item"><input type="checkbox" class="prep-cb" data-id="d2-1">确认全班至少产出 3 张高质量春节/2027 主题图</label>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <div class="slot-banner">🧊 DAY 2 下午（14:00–17:00 · 3D 建模与 Blender → AI 转 3D 提交打印 → 3D Book）</div>
+
+    <!-- D2-3 -->
+    <article class="mod-card">
+      <div class="mod-head">
+        <h3>2-3 认识 3D 建模与 Blender → AI 图转 3D 提交打印 → 早完成做 3D Book</h3>
+        <span class="time-tag">14:00–17:00 · 180 分钟</span>
+      </div>
+      <div class="mod-body">
+        <div class="mod-main">
+          <span class="sec-label">1. 什么是 3D 建模 & Blender？（14:00–14:35 · 35m）</span>
+          <ul>
+            <li><strong>3D 模型的本质</strong>：屏幕里的 2D 图片只有 X（左右）和 Y（上下），3D 模型多了 Z（前后深度），由成千上万个微小的<strong>点（Vertex）、线（Edge）、三角面（Mesh）</strong>拼成空心外壳，再裹上材质贴图。</li>
+            <li><strong>Blender 是什么？</strong>全球最火的<strong>免费开源全能 3D 创作软件</strong>，电影特效、游戏角色、工业设计都在用。在今天的 AI 工作流里，我们不从零手搓，而是用 <strong>「AI 30 秒生成初模 + Blender 5 分钟修底座与缩放」</strong> 的 2026 最优解！</li>
+          </ul>
+
+          <span class="sec-label" style="margin-top:8px;">2. AI 生图 → 3D 模型 → 提交打印流水线（14:35–15:50 · 75m）</span>
+          <ol>
+            <li>用上午【场景 5】的方法生成一张<strong>纯白底、饱满、无细碎悬空</strong>的喜欢物件（强烈建议做自己周一主项目的吉祥物/徽章！）。</li>
+            <li>上传到 2026 主流图转 3D 平台：<strong>Tripo AI（Tripo H3.5，几何最干净） / Meshy（浏览器一站式） / 腾讯混元 3D（Hunyuan3D，国内免翻墙直连）</strong>，导出 <code>.stl</code> 或 <code>.obj</code>。</li>
+            <li>导入 Blender（或直接进 Bambu Studio）：检查底部是否平整着地（必要时切平底面或加 2mm 圆柱底座），等比缩放到红线尺寸内，提交给老师切片排队打印（<strong>周四上午发到孩子手上</strong>）。</li>
+          </ol>
+
+          <span class="sec-label" style="margin-top:8px;">3. 早完成任务：用老师 Skill 做 3D Book + 完善画册 + 主项目打卡（15:50–17:00 · 70m）</span>
+          <p>提交完 3D 模型的学生，立刻调用老师准备的 <strong>3D Book Skill</strong>，把自己的春节/2027 AIGC 图片做成带真实翻页动效的立体 3D 电子书网页；最后 10 分钟打开周一的主项目链接，换上今天生成的视觉资产！</p>
+        </div>
+        <div class="mod-ops">
+          <div class="ops-box danger">
+            <div class="ops-title">🚨 3D 打印 4 条排产铁律（必守！）</div>
+            <ul>
+              <li><strong>最大尺寸</strong>：≤ <code>60 × 60 × 60 mm</code>（徽章 ≤ <code>50×50×10 mm</code>）</li>
+              <li><strong>单件时长</strong>：≤ <code>45 分钟</code>（超 60 分钟强制等比缩小）</li>
+              <li><strong>耗材上限</strong>：≤ <code>20g PLA</code>（0.20mm 层高、10–15% 填充）</li>
+              <li><strong>防炒面检查</strong>：底部切平着地 + 局部厚度 ≥ 2mm + 开启自动树状支撑</li>
+            </ul>
+            <em>排产提示：2–4 件拼一盘批量打，周二晚 + 周三全天连续打印，保证周四上午全班拿到手！</em>
+          </div>
+          <div class="ops-box check">
+            <div class="ops-title">✅ 助教核验</div>
+            <label class="prep-item"><input type="checkbox" class="prep-cb" data-id="d2-2">全班 STL 文件命名规范为「姓名_作品名.stl」</label>
+            <label class="prep-item"><input type="checkbox" class="prep-cb" data-id="d2-3">所有文件均通过 45 分钟切片审核并登记排产表</label>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ==================== DAY 3 ==================== -->
+  <section id="day-3" class="day-section">
+    <div class="day-header" style="background:var(--cyan);">
+      <div>
+        <span class="badge badge-y">DAY 3 · 周三（6 小时 · 基于小黄 PDF R3.5 精准对齐）</span>
+        <h2>小黄四足离线语音机器狗 · 软硬结合工程实战</h2>
+      </div>
+      <div class="day-goal">🎯 当天硬交付：1 只成功点亮、完成 10 词离线自学习、能走会笑的专属小黄机器狗</div>
+    </div>
+
+    <div class="slot-banner">🔧 DAY 3 上午（09:00–12:00 · 硬件架构拆解 → 安全红线 → 舵机归中与合壳体检）</div>
+
+    <!-- D3-1 -->
+    <article class="mod-card">
+      <div class="mod-head">
+        <h3>3-1 拆解小黄的四大器官 + 供电安全铁律（严防烧板与堵转）</h3>
+        <span class="time-tag">09:00–10:00 · 60 分钟</span>
+      </div>
+      <div class="mod-body">
+        <div class="mod-main">
+          <span class="sec-label">对齐《小黄 / 电子工程审阅 R3.5》真实硬件架构</span>
+          <table class="gtable">
+            <thead><tr><th>拟人器官</th><th>真实硬件型号</th><th>核心参数与课堂必讲原理</th></tr></thead>
+            <tbody>
+              <tr><td><strong>🧠 大脑 + 👂 耳朵</strong></td><td>ASRPRO 2M 离线语音板</td><td>板载麦克风，<strong>无需联网</strong>即可自学习 1 条唤醒词 + 9 条命令词，<strong>断电后永久记住</strong>！</td></tr>
+              <tr><td><strong>👀 眼睛表情</strong></td><td>老版 SSD1306 OLED 屏</td><td>128×64 像素、3.3V、软 I²C（<code>PA2=SDA, PA3=SCL</code>，地址 <code>0x3C</code>）。注意四针顺序为 <code>VCC-GND-SCL-SDA</code>。</td></tr>
+              <tr><td><strong>🦵 四条腿肌肉</strong></td><td>4 只 SG90 180° 舵机</td><td>引脚 <code>PA0(左前)/PA4(右前)/PA5(左后)/PA6(右后)</code>。PWM 周期 20ms，<strong>回中脉宽 1500μs</strong>，步态脉宽 1322–1677μs。</td></tr>
+              <tr><td><strong>❤️ 双路心脏</strong></td><td>2S 7.4V 电池 + 双路 5V 降压</td><td><strong>A 路 TPS54627（M5V / 2.72A）专供 4 只舵机</strong>；<strong>B 路 MP1584EN（L5V / 0.60A）专供主板与屏幕</strong>，两路共地（GND）。</td></tr>
+            </tbody>
+          </table>
+          <h4>必讲硬核知识点：为什么必须“双路 5V 分开供电”？</h4>
+          <p>四只 SG90 舵机同时启动/堵转电流高达 <strong>2.72A</strong>！如果和语音主板共用同一路电源，启动瞬间电压会被拉塌（压降与地弹），导致语音大脑瞬间断电重启——就像一个人一边全力举重一边背古诗会缺氧晕倒一样。分开两路 5V，大脑和肌肉互不干扰！</p>
+        </div>
+        <div class="mod-ops">
+          <div class="ops-box danger">
+            <div class="ops-title">🚨 小黄 4 条绝对安全红线（开课前全班朗读！）</div>
+            <ol style="padding-left:16px;">
+              <li><strong>严禁 USB 与 2S 电池同时接入！</strong>接 USB 调试前必须拔除外部电池与舵机负载。</li>
+              <li><strong>严禁手掰/堵转舵机！</strong>小狗运动时绝不能硬按住它的腿（堵转电流飙升会烧舵机和降压板）。</li>
+              <li><strong>语音“停止运动”≠ 断电！</strong>它只是让舵机回到中位（仍输出 PWM），不用时必须拨动物理总开关断电。</li>
+              <li><strong>电池安全</strong>：仅使用配套 8.4V 1A 充电器，断电取出后由老师统一看护充电；任何异常发热立刻断电！</li>
+            </ol>
+          </div>
+          <div class="ops-box check">
+            <div class="ops-title">✅ 助教课前硬件核验</div>
+            <label class="prep-item"><input type="checkbox" class="prep-cb" data-id="d3-1">确认所有套件已通过成人台架验证且带保护/总开关</label>
+            <label class="prep-item"><input type="checkbox" class="prep-cb" data-id="d3-2">逐一核对每块 OLED 屏首针是否为 VCC（防新版反接）</label>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- D3-2 -->
+    <article class="mod-card">
+      <div class="mod-head">
+        <h3>3-2 逻辑路点亮 → 舵机 1500μs 归中装腿 → 合壳与架空体检</h3>
+        <span class="time-tag">10:15–12:00 · 105 分钟</span>
+      </div>
+      <div class="mod-body">
+        <div class="mod-main">
+          <span class="sec-label">严格按 3 步验证顺序操作（严禁跳步！）</span>
+          <ol>
+            <li><strong>Step 1 逻辑路首检（25m）</strong>：先不装腿！核对 <code>3V3 / GND / SCL / SDA</code> 与 <code>L5V</code> 接线无误后通电，确认 OLED 成功亮屏显示小黄眼睛，主板无发热。</li>
+            <li><strong>Step 2 舵机通电归中再装腿（40m）</strong>：接入 4 只舵机，通电让所有舵机自动转到<strong>中位（1500μs / 90°）</strong>，保持这个姿势再把 4 条 3D 打印小短腿垂直拧上舵盘（如果没归中就装腿，小狗一走就会“劈叉”卡死！）。</li>
+            <li><strong>Step 3 合壳理线与架空体检（40m）</strong>：按壳内布局（电池在下层托板、ASR 居中、A/B 两块降压板分置左右、避免线束弯折挤压），装好 97g PLA 外壳。<strong>先架空四腿通电测试</strong>（验证四腿逐路启用、不互相打架、外壳无异常温升），上午结束前每只小黄成功“站立亮眼”！</li>
+          </ol>
+        </div>
+        <div class="mod-ops">
+          <div class="ops-box trap">
+            <div class="ops-title">⚡ 助教高频排错表</div>
+            <ul>
+              <li><strong>屏幕不亮？</strong>程序不校验 ACK，优先查 SSD1306 针序是否接反、3V3 线是否松脱。</li>
+              <li><strong>小狗一动就重启？</strong>立刻断电检查是否把逻辑板误接到了舵机 M5V 路，或电池电量低于 7.0V。</li>
+              <li><strong>某条腿反着踢？</strong>拆下舵盘重新在 1500μs 中位对准安装即可。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <div class="slot-banner">🐕 DAY 3 下午（14:00–17:00 · 离线语音自学习 → 步态调优 → 小黄障碍赛 & 主项目联动）</div>
+
+    <!-- D3-3 -->
+    <article class="mod-card">
+      <div class="mod-head">
+        <h3>3-3 驯服小黄：10 槽位离线语音自学习 + 步态 Debug + 趣味障碍赛</h3>
+        <span class="time-tag">14:00–17:00 · 180 分钟</span>
+      </div>
+      <div class="mod-body">
+        <div class="mod-main">
+          <span class="sec-label">1. 离线语音自学习（14:00–14:50 · 50m）</span>
+          <p>带学生按顺序录入 ASRPRO 2M 的 <strong>0–9 共 10 个槽位</strong>（唤醒 ID <code>10300</code>，命令 ID <code>10302–10310</code>）。鼓励孩子用<strong>自定义昵称、中二口令或方言</strong>录词，录完后立刻做<strong>断电冷启动测试</strong>，亲眼验证“断电依然记得住”！</p>
+          <table class="gtable">
+            <thead><tr><th>槽位</th><th>默认口令</th><th>槽位</th><th>默认口令</th></tr></thead>
+            <tbody>
+              <tr><td><strong>0（唤醒）</strong></td><td>小黄你好（可自定义名字）</td><td><strong>5</strong></td><td>向右转</td></tr>
+              <tr><td><strong>1（授权）</strong></td><td>准备运动（先唤醒再准备）</td><td><strong>6</strong></td><td>停止运动（只回中不断电）</td></tr>
+              <tr><td><strong>2</strong></td><td>向前走</td><td><strong>7</strong></td><td>笑一个（OLED 切换笑脸）</td></tr>
+              <tr><td><strong>3</strong></td><td>向后退</td><td><strong>8</strong></td><td>检查四腿</td></tr>
+              <tr><td><strong>4</strong></td><td>向左转</td><td><strong>9</strong></td><td>回到中位</td></tr>
+            </tbody>
+          </table>
+
+          <span class="sec-label" style="margin-top:8px;">2. 落地步态 Debug & 个性化涂装（14:50–15:40 · 50m）</span>
+          <p>把小黄放到光滑桌面 vs 防滑垫上试走：让学生亲身感受<strong>软件世界 vs 物理世界的差异</strong>（摩擦力、重心偏斜、线束牵扯都会让小狗走歪），通过微调腿角、贴防滑脚垫解决跑偏，顺手用贴纸/马克笔给小黄装扮！</p>
+
+          <span class="sec-label" style="margin-top:8px;">3. 小黄障碍赛 + 主项目助威联动 + 10 分钟主项目打卡（15:55–17:00 · 65m）</span>
+          <ul>
+            <li><strong>小黄趣味赛（40m）</strong>：教室地面用胶带贴出“起点 → 绕障 → 笑一个 → 精准停稳”赛道，全班计时 PK。</li>
+            <li><strong>消除周一到周四割裂感（25m）</strong>：让每个孩子给小黄设计一句<strong>周五 Demo Day 上台互动口令</strong>；最后 10 分钟打开周一的主项目链接，写下明天周四要迭代的 3 个修改点。</li>
+          </ul>
+        </div>
+        <div class="mod-ops">
+          <div class="ops-box script">
+            <div class="ops-title">🎙️ 录词现场控场技巧</div>
+            离线录词时教室太吵会导致误识别！让全班按小组分批录词，或用纸板围个简易“静音小录音棚”，识别率立刻飙升到 95%+。
+          </div>
+          <div class="ops-box check">
+            <div class="ops-title">✅ 助教收尾检查</div>
+            <label class="prep-item"><input type="checkbox" class="prep-cb" data-id="d3-3">全班小黄拨回物理总开关断电，统一收纳电池</label>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ==================== DAY 4 ==================== -->
+  <section id="day-4" class="day-section">
+    <div class="day-header" style="background:var(--mint);">
+      <div>
+        <span class="badge badge-y">DAY 4 · 周四（6 小时）</span>
+        <h2>3D 成品开箱 · 交叉互测迭代 v1.0 · 个人作品集总控台</h2>
+      </div>
+      <div class="day-goal">🎯 当天硬交付：① 封版 v1.0 主项目网址 ② 一站式个人 5 天作品集总控台网页 + 二维码</div>
+    </div>
+
+    <div class="slot-banner">🚀 DAY 4 上午（09:00–12:00 · 3D 成品开箱 → 30 分钟交叉互测 → 深度迭代）</div>
+
+    <article class="mod-card">
+      <div class="mod-head">
+        <h3>4-1 3D 打印成品发放 + 交叉互测（Playtest）+ v1.0 深度迭代</h3>
+        <span class="time-tag">09:00–12:00 · 180 分钟</span>
+      </div>
+      <div class="mod-body">
+        <div class="mod-main">
+          <span class="sec-label">1. 3D 打印成品开箱高光（09:00–09:20 · 20m）</span>
+          <p>把周二提交打印的实体 3D 模型发到每个孩子手里！教他们小心拆除树状支撑，拍照留念（照片一会儿放进个人作品集网页）。</p>
+          <span class="sec-label">2. 30 分钟交叉互测 Playtest（09:20–09:50 · 30m）</span>
+          <p>相邻两组互换电脑/手机试玩周一的 v0.1 网址，<strong>作者全程不许开口解释怎么玩</strong>！试玩者在便签上写两行字：<strong>① 我在哪里卡壳了？ ② 我觉得最酷的地方是什么？</strong></p>
+          <span class="sec-label">3. 主项目深度迭代 v0.1 → v1.0（10:05–12:00 · 115m）</span>
+          <p>按互测清单排优先级（先修卡壳 Bug → 再融入 Day 2 视觉素材换肤 → 最后加 1 个小彩蛋）。严格遵守“一次只改一处、改完立刻存档”。</p>
+        </div>
+        <div class="mod-ops">
+          <div class="ops-box script">
+            <div class="ops-title">🎙️ 为什么互测时不许作者解释？</div>
+            “如果周五 Demo Day 上台，台下观众扫码点开还要你站旁边教他点哪里，那就说明 UX 还没过关！今天的互测就是提前排雷。”
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <div class="slot-banner">📦 DAY 4 下午（14:00–17:00 · 封版主项目 → 生成个人作品集总控台 → 写路演提纲）</div>
+
+    <article class="mod-card">
+      <div class="mod-head">
+        <h3>4-2 封版上线 + 一键生成「个人 5 天作品集总控台网页」+ 演讲提纲</h3>
+        <span class="time-tag">14:00–17:00 · 180 分钟</span>
+      </div>
+      <div class="mod-body">
+        <div class="mod-main">
+          <span class="sec-label">核心亮点：把 4 大零散成果装进 1 个二维码！</span>
+          <p>15:30 强制封版主项目（不再加新功能，只修 Bug），然后花 45 分钟让智能体生成一个<strong>个人作品集主页（Portfolio Hub）</strong>，把 5 天的 4 大成果（AI 主作品链接、春节/2027 AIGC 电子画册、3D Book & 打印件照片、小黄机器狗照片/视频）全部收纳在一页里，生成二维码！家长扫码就能直接转发朋友圈。</p>
+          <div class="prompt-box"><button class="copy-btn" onclick="copyText(this)">复制作品集提示词</button>帮我做一个单文件 HTML「我的 5 天 AI 创造营作品集总控台」：
+- 顶部展示我的名字、头像和一句 Slogan；
+- 中间用 4 张大卡片分别展示：① 我的 AI 主作品（带直达按钮） ② 春节/2027 AIGC 电子画册 ③ 3D 打印周边 & 3D Book ④ 小黄离线语音机器狗；
+- 风格采用高对比度独立创客杂志风，支持手机端扫码流畅浏览。</div>
+          <p><strong>最后 45 分钟（16:15–17:00）</strong>：填写 3 分钟路演极简提纲（<strong>30 秒我是谁与痛点 → 90 秒现场演示/宣传片 → 40 秒踩过的坑与收获 → 20 秒拉票 Slogan</strong>）。</p>
+        </div>
+        <div class="mod-ops">
+          <div class="ops-box check">
+            <div class="ops-title">✅ 助教 Day 4 收尾核验</div>
+            <label class="prep-item"><input type="checkbox" class="prep-cb" data-id="d4-1">逐一测试全班作品集链接在手机 4G 下能正常打开</label>
+            <label class="prep-item"><input type="checkbox" class="prep-cb" data-id="d4-2">确认小黄电池全部充满电备用（周五下午上台）</label>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ==================== DAY 5 ==================== -->
+  <section id="day-5" class="day-section">
+    <div class="day-header" style="background:var(--lavender);">
+      <div>
+        <span class="badge badge-y">DAY 5 · 周五（6 小时）</span>
+        <h2>30 秒 AI 宣传片制作 · 路演彩排 · Demo Day 发布会与结营</h2>
+      </div>
+      <div class="day-goal">🎯 终极交付：30 秒 AI 宣传片（防翻车兜底）+ 3 分钟舞台路演 + 科学投票颁奖</div>
+    </div>
+
+    <div class="slot-banner">🎬 DAY 5 上午（09:00–12:00 · 30 秒 AI 产品宣传视频 + 彩排与物料锁版）</div>
+
+    <article class="mod-card">
+      <div class="mod-head">
+        <h3>5-1 制作 30 秒 AI 产品宣传视频（2026 多模型组合）+ 路演彩排</h3>
+        <span class="time-tag">09:00–12:00 · 180 分钟</span>
+      </div>
+      <div class="mod-body">
+        <div class="mod-main">
+          <span class="sec-label">2026 最前沿：30 秒 AI 商业级宣传片黄金分镜（09:00–10:30）</span>
+          <p><strong>为什么必须做 30 秒视频？</strong>① 上台开场播 30 秒大片瞬间炸场；② 万一现场 Wi-Fi 抽风打不开网页，宣传片直接兜底零事故！</p>
+          <table class="gtable">
+            <thead><tr><th>时间段</th><th>镜头内容</th><th>2026 推荐模型与制作方式</th></tr></thead>
+            <tbody>
+              <tr><td><strong>0–6 秒<br>痛点钩子</strong></td><td>把 Day 2 生成的主视觉图动起来，配 1 句悬念反问/世界观引入。</td><td><strong>可灵 Kling 4.0 / 即梦 Seedance 2.5</strong> 图生视频（画面主体最稳、动感强）。</td></tr>
+              <tr><td><strong>6–22 秒<br>实机高光</strong></td><td>电脑/手机实机录屏 2–3 个最核心交互动作 + 小黄机器狗走动/笑脸镜头。</td><td>系统录屏 + 剪映快剪（每镜头 2–3 秒），配 AI 语音旁白与轻快 BGM。</td></tr>
+              <tr><td><strong>22–30 秒<br>品牌收尾</strong></td><td>定格产品 Logo、一句 Slogan 与个人作品集二维码。</td><td><strong>Google Veo 3.1 / 剪映文字贴片</strong> 锁死清晰文字与二维码（防 AI 生成文字变形）。</td></tr>
+            </tbody>
+          </table>
+          <p><strong>硬性导出规格</strong>：横屏 <code>16:9</code>、<code>1080p MP4</code>、时长严控 <code>≤ 35 秒</code>，11:00 前全部拷入老师主控电脑的 <code>DemoDay_Videos/</code> 文件夹按出场顺序编号！</p>
+          <p><strong>10:45–12:00 计时彩排</strong>：每人上台走一遍“播放视频 → 演示网页/小黄 → 结尾拉票”，严格卡 3 分钟。</p>
+        </div>
+        <div class="mod-ops">
+          <div class="ops-box danger">
+            <div class="ops-title">🚨 11:30 物料锁死铁律</div>
+            11:30 后禁止学生再改代码！很多翻车都是因为“上台前 10 分钟手痒改了一行代码结果整站白屏”。
+          </div>
+          <div class="ops-box check">
+            <div class="ops-title">✅ 助教上午核验</div>
+            <label class="prep-item"><input type="checkbox" class="prep-cb" data-id="d5-1">所有人的 30 秒 MP4 视频在主控电脑逐一试播有声</label>
+            <label class="prep-item"><input type="checkbox" class="prep-cb" data-id="d5-2">提前用智能体搭好现场扫码投票页（或备好实体 3 色贴纸）</label>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <div class="slot-banner">🏆 DAY 5 下午（14:00–17:00 · Demo Day 正式路演 → 3 票制投票 → 颁奖结营）</div>
+
+    <article class="mod-card">
+      <div class="mod-head">
+        <h3>5-2 Demo Day 正式发布会 · 科学 3 票制投票机制 · 结营仪式</h3>
+        <span class="time-tag">14:00–17:00 · 180 分钟</span>
+      </div>
+      <div class="mod-body">
+        <div class="mod-main">
+          <span class="sec-label">流程安排</span>
+          <ul>
+            <li><strong>14:00–15:40 正式路演</strong>：每组 3 分钟展示（30 秒宣传片 + 网页/画册/3D 周边/小黄现场互动）+ 1 分钟评委/同学快问快答。</li>
+            <li><strong>15:40–16:10 科学投票与自由逛展</strong>：学生带着手机扫码试玩所有作品，同时行使 3 票投票权！</li>
+            <li><strong>16:10–17:00 揭晓前三名 + 特别奖颁奖 + 全员大合影结营</strong>。</li>
+          </ul>
+          <span class="sec-label" style="margin-top:8px;">防“人缘互投”的科学 3 票制规则</span>
+          <div class="grid-3">
+            <div class="mini-card" style="background:var(--yellow);"><b>👑 全场最爱票（×1）</b>计 <strong>2 分</strong>。投给综合体验最惊艳的作品（不可投自己）。</div>
+            <div class="mini-card" style="background:var(--pink);"><b>🎨 最绝审美票（×1）</b>计 <strong>1 分</strong>。投给画面最酷、创意脑洞最大的作品。</div>
+            <div class="mini-card" style="background:var(--cyan);"><b>🕹️ 最想玩/实用票（×1）</b>计 <strong>1 分</strong>。投给交互最丝滑、真想带回家用的作品。</div>
+          </div>
+          <p><strong>奖项设置</strong>：按总分决出<strong>金/银/铜前三名</strong>（同分由老师评委团投 1 票决胜）；另设 3 个单项荣誉奖：<strong>「最佳视觉美学奖」「最佳脑洞设计奖」「硬核调试小能手」</strong>，确保不同特长的孩子都能闪光！</p>
+        </div>
+        <div class="mod-ops">
+          <div class="ops-box script">
+            <div class="ops-title">🎙️ 结营金句收尾</div>
+            “这 5 天，你们证明了一件事：在 AI 时代，年龄从来不是创造的门槛。把你们的作品集二维码发给爸妈和朋友，告诉他们——这是我自己造出来的世界！”
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+</main>
+
+<script>
+  function showDay(n) {
+    document.querySelectorAll('.day-section').forEach(el => el.classList.remove('active'));
+    document.getElementById('day-' + n).classList.add('active');
+    document.querySelectorAll('.day-btn').forEach((b, idx) => b.classList.toggle('active', idx + 1 === n));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function copyText(btn) {
+    const box = btn.parentElement;
+    const text = box.innerText.replace(btn.innerText, '').trim();
+    navigator.clipboard?.writeText(text);
+    const old = btn.innerText;
+    btn.innerText = '已复制 ✓';
+    setTimeout(() => { btn.innerText = old; }, 1200);
+  }
+
+  /* Countdown Timer */
+  let secs = 15 * 60, timerId = null;
+  function fmt(s) {
+    const m = Math.floor(s / 60), r = s % 60;
+    return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+  }
+  function setTimer(mins) {
+    clearInterval(timerId); timerId = null;
+    secs = mins * 60;
+    document.getElementById('timer-display').innerText = fmt(secs);
+    document.getElementById('timer-toggle').innerText = '开始';
+  }
+  function toggleTimer() {
+    const btn = document.getElementById('timer-toggle');
+    if (timerId) {
+      clearInterval(timerId); timerId = null; btn.innerText = '继续'; return;
+    }
+    btn.innerText = '暂停';
+    timerId = setInterval(() => {
+      if (secs <= 0) {
+        clearInterval(timerId); timerId = null; btn.innerText = '完成!';
+        document.getElementById('timer-display').style.color = '#FF6B6B';
+        return;
+      }
+      secs--;
+      document.getElementById('timer-display').innerText = fmt(secs);
+    }, 1000);
+  }
+
+  /* LocalStorage Prep Checklist */
+  const cbs = document.querySelectorAll('.prep-cb');
+  function syncPrep() {
+    let done = 0;
+    cbs.forEach(cb => {
+      if (cb.checked) done++;
+      localStorage.setItem('lc_teacher_' + cb.dataset.id, cb.checked ? '1' : '0');
+    });
+    document.getElementById('prep-count').innerText = `${done} / ${cbs.length}`;
+    document.getElementById('prep-bar').style.width = (cbs.length ? Math.round(done / cbs.length * 100) : 0) + '%';
+  }
+  cbs.forEach(cb => {
+    if (localStorage.getItem('lc_teacher_' + cb.dataset.id) === '1') cb.checked = true;
+    cb.addEventListener('change', syncPrep);
+  });
+  syncPrep();
+</script>
+</body>
+</html>
