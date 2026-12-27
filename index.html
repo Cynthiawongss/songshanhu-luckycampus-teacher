@@ -320,7 +320,7 @@
           <ul>
             <li><strong>做游戏（Vibe Coding 爆款）</strong>：纯自然语言 10 分钟生成 3D 网页飞行模拟（Three.js）或像素跑酷（Phaser.js）。<em>搜视频关键词：<code>Vibe Coding 3D flight simulator</code> / <code>AI 10分钟做网页游戏</code></em>。</li>
             <li><strong>做交互网站/工具</strong>：个人作品集、班级投票器、互动复习卡片、电子书桌，一句指令直接上线公开网址。</li>
-            <li><strong>做 AIGC 视觉与视频</strong>：电影级分镜、微信红包封面、30 秒商业级产品广告片（可灵 Kling / 即梦 Seedance / Veo）。</li>
+            <li><strong>做 AIGC 视觉与视频</strong>：电影级分镜、微信红包封面、用 GPT 直接一键制作 30 秒产品宣传视频（无需额外付费视频模型）。</li>
             <li><strong>做一人公司（OPC）数字产品</strong>：15–18 岁海外高中生用 AI 独立做出月入数千美金的小工具/学习 App。</li>
             <li><strong>软硬结合（具身智能）</strong>：把 AI 装进机器人、机械臂、桌面宠物（预告 Day 3 小黄四足机器狗！）。</li>
           </ul>
@@ -398,7 +398,7 @@
           <table class="gtable">
             <thead><tr><th>场景</th><th>学生发布任务</th><th>智能体在电脑背后调用了什么工具？</th></tr></thead>
             <tbody>
-              <tr><td><strong>① 查最新资料</strong></td><td>“帮我查 2026 最新 AI 视频模型对比”</td><td><strong>联网搜索工具（Web Search）</strong>：跳出旧记忆，实时抓网页并整理来源。</td></tr>
+              <tr><td><strong>① 查最新资料</strong></td><td>“帮我查 2026 最新 AI 智能体前沿案例”</td><td><strong>联网搜索工具（Web Search）</strong>：跳出旧记忆，实时抓网页并整理来源。</td></tr>
               <tr><td><strong>② 写代码跑程序</strong></td><td>“把这个小游戏改成双人模式并测试”</td><td><strong>文件读写 + 终端命令行（Filesystem & Terminal）</strong>：直接建文件、改代码、跑编译看报错。</td></tr>
               <tr><td><strong>③ 自己看网页排错</strong></td><td>“检查我网页在手机上按钮有没有错位”</td><td><strong>浏览器控制插件（Playwright / Browser）</strong>：真的打开浏览器点按钮、截屏看排版、自己修 CSS。</td></tr>
               <tr><td><strong>④ 生成设计素材</strong></td><td>“给我的游戏配一张赛博风封面图”</td><td><strong>多模态生图/设计工具（Image Gen / Figma MCP）</strong>：调画图模型出图并自动插进网页目录。</td></tr>
@@ -557,7 +557,7 @@
       <div class="mod-body">
         <div class="mod-main">
           <span class="sec-label">2026 前沿 AIGC 生图原理与工具</span>
-          <p><strong>前沿原理一句话</strong>：2026 年的生图模型已从单纯“去噪拼贴（Diffusion）”进化为<strong>原生多模态推理生图</strong>（先真正理解你的中文逻辑、文字排版和空间物理关系，再逐像素渲染），代表模型包括：<strong>GPT Image 2（文字与指令遵循最强）、Midjourney v8（电影质感与艺术上限最高）、Flux 2（真实摄影无塑料感）、即梦/可灵/豆包（中文语境与国潮极强）</strong>。</p>
+          <p><strong>前沿原理一句话</strong>：2026 年的生图模型已从单纯“去噪拼贴”进化为<strong>原生多模态推理生图</strong>（先真正理解你的中文逻辑、文字排版和空间物理关系，再逐像素渲染），课堂核心使用 <strong>GPT 原生生图（指令遵循与文字排版极强）</strong>，并拓展了解 <strong>Midjourney / Flux</strong> 等不同风格代表。</p>
 
           <h4>12 大高频 AIGC 图片风格类型（完整图谱）</h4>
           <table class="gtable">
@@ -629,8 +629,8 @@
           <span class="sec-label" style="margin-top:8px;">2. AI 生图 → 3D 模型 → 提交打印流水线（14:35–15:50 · 75m）</span>
           <ol>
             <li>用上午【场景 5】的方法生成一张<strong>纯白底、饱满、无细碎悬空</strong>的喜欢物件（强烈建议做自己周一主项目的吉祥物/徽章！）。</li>
-            <li>上传到 2026 主流图转 3D 平台：<strong>Tripo AI（Tripo H3.5，几何最干净） / Meshy（浏览器一站式） / 腾讯混元 3D（Hunyuan3D，国内免翻墙直连）</strong>，导出 <code>.stl</code> 或 <code>.obj</code>。</li>
-            <li>导入 Blender（或直接进 Bambu Studio）：检查底部是否平整着地（必要时切平底面或加 2mm 圆柱底座），等比缩放到红线尺寸内，提交给老师切片排队打印（<strong>周四上午发到孩子手上</strong>）。</li>
+            <li><strong>GPT 直接生成 3D 并操控 Bambu Studio</strong>：无需额外付费 3D 平台，直接用 GPT 生成 3D 模型（或通过 Blender 脚本微调底座与尺寸），并由 <strong>GPT 操控 Bambu Studio</strong> 完成自动摆放、缩放与树状支撑设置。</li>
+            <li>切片核验并提交打印队列：检查底部是否平整着地、尺寸与时长是否在红线内，通过后直接入队打印（<strong>周四上午发到孩子手上</strong>）。</li>
           </ol>
 
           <span class="sec-label" style="margin-top:8px;">3. 早完成任务：用老师 Skill 做 3D Book + 完善画册 + 主项目打卡（15:50–17:00 · 70m）</span>
@@ -860,19 +860,19 @@
 
     <article class="mod-card">
       <div class="mod-head">
-        <h3>5-1 制作 30 秒 AI 产品宣传视频（2026 多模型组合）+ 路演彩排</h3>
+        <h3>5-1 用 GPT 直接制作 30 秒 AI 产品宣传视频 + 路演彩排</h3>
         <span class="time-tag">09:00–12:00 · 180 分钟</span>
       </div>
       <div class="mod-body">
         <div class="mod-main">
-          <span class="sec-label">2026 最前沿：30 秒 AI 商业级宣传片黄金分镜（09:00–10:30）</span>
+          <span class="sec-label">零额外预算：用 GPT 直接出 30 秒产品宣传片（09:00–10:30）</span>
           <p><strong>为什么必须做 30 秒视频？</strong>① 上台开场播 30 秒大片瞬间炸场；② 万一现场 Wi-Fi 抽风打不开网页，宣传片直接兜底零事故！</p>
           <table class="gtable">
             <thead><tr><th>时间段</th><th>镜头内容</th><th>2026 推荐模型与制作方式</th></tr></thead>
             <tbody>
-              <tr><td><strong>0–6 秒<br>痛点钩子</strong></td><td>把 Day 2 生成的主视觉图动起来，配 1 句悬念反问/世界观引入。</td><td><strong>可灵 Kling 4.0 / 即梦 Seedance 2.5</strong> 图生视频（画面主体最稳、动感强）。</td></tr>
-              <tr><td><strong>6–22 秒<br>实机高光</strong></td><td>电脑/手机实机录屏 2–3 个最核心交互动作 + 小黄机器狗走动/笑脸镜头。</td><td>系统录屏 + 剪映快剪（每镜头 2–3 秒），配 AI 语音旁白与轻快 BGM。</td></tr>
-              <tr><td><strong>22–30 秒<br>品牌收尾</strong></td><td>定格产品 Logo、一句 Slogan 与个人作品集二维码。</td><td><strong>Google Veo 3.1 / 剪映文字贴片</strong> 锁死清晰文字与二维码（防 AI 生成文字变形）。</td></tr>
+              <tr><td><strong>0–6 秒<br>痛点钩子</strong></td><td>把 Day 2 的主视觉与产品标题做成开场动效，配 1 句悬念反问/世界观引入。</td><td><strong>GPT 直接出视频</strong>（无需外部视频生成模型，零额外预算直接生成开场片头）。</td></tr>
+              <tr><td><strong>6–22 秒<br>实机高光</strong></td><td>电脑/手机实机录屏 2–3 个最核心交互动作 + 小黄机器狗走动/笑脸镜头。</td><td>系统录屏 + GPT 辅助剪辑节奏与字幕配音（每镜头 2–3 秒）。</td></tr>
+              <tr><td><strong>22–30 秒<br>品牌收尾</strong></td><td>定格产品 Logo、一句 Slogan 与个人作品集二维码。</td><td><strong>GPT 直接合成清晰片尾卡</strong>，锁死文字与二维码不模糊、不变形。</td></tr>
             </tbody>
           </table>
           <p><strong>硬性导出规格</strong>：横屏 <code>16:9</code>、<code>1080p MP4</code>、时长严控 <code>≤ 35 秒</code>，11:00 前全部拷入老师主控电脑的 <code>DemoDay_Videos/</code> 文件夹按出场顺序编号！</p>
